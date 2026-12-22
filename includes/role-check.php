@@ -8,8 +8,7 @@ function home_path(string $role): string
 {
     switch ($role) {
         case 'admin':      return 'admin/dashboard.php';
-        case 'technician': return 'technician/dashboard.php';
-        default:           return 'employee/index.php';
+        default:           return 'admin/dashboard.php';
     }
 }
 

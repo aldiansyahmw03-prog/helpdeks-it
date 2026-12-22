@@ -151,6 +151,18 @@ function create_ticket(PDO $pdo, int $reporterId, array $input, ?array $file): a
     $title       = input_str($input, 'title');
     $description = input_str($input, 'description');
     $location    = input_str($input, 'location');
+    $createdAt   = null;
+    if (array_key_exists('report_date', $input) || array_key_exists('report_time', $input)) {
+        $date = input_str($input, 'report_date');
+        $time = input_str($input, 'report_time');
+        $dt = DateTime::createFromFormat('Y-m-d H:i', $date . ' ' . $time);
+        $validDateTime = $dt && $dt->format('Y-m-d H:i') === $date . ' ' . $time;
+        if (!$validDateTime) {
+            $errors['report_date'] = 'Tanggal dan jam laporan tidak valid.';
+        } else {
+            $createdAt = $dt->format('Y-m-d H:i:00');
+        }
+    }
 
     $stmt = $pdo->prepare('SELECT id FROM categories WHERE id = ? AND is_active = 1');
     $stmt->execute([$categoryId]);
@@ -180,10 +192,10 @@ function create_ticket(PDO $pdo, int $reporterId, array $input, ?array $file): a
             $pdo->beginTransaction();
             $number = generate_ticket_number($pdo);
             $ins = $pdo->prepare(
-                "INSERT INTO tickets (ticket_number, user_id, category_id, title, description, location, attachment, priority, status)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, 'medium', 'pending')"
+                "INSERT INTO tickets (ticket_number, user_id, category_id, title, description, location, attachment, priority, status, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, 'medium', 'pending', COALESCE(?, NOW()))"
             );
-            $ins->execute([$number, $reporterId, $categoryId, $title, $description, $location, $attachment]);
+            $ins->execute([$number, $reporterId, $categoryId, $title, $description, $location, $attachment, $createdAt]);
             $id = (int) $pdo->lastInsertId();
             $pdo->commit();
             return ['ok' => true, 'id' => $id, 'ticket_number' => $number];
@@ -259,8 +271,8 @@ function is_final_status(string $status): bool
 /** Teknisi mengambil tiket Menunggu: status menjadi Diproses (opsional sekaligus mengatur prioritas). */
 function take_ticket(PDO $pdo, int $ticketId, array $tech, ?string $priority): array
 {
-    if ($tech['role'] !== 'technician') {
-        return fail('Hanya teknisi yang dapat mengambil tiket.');
+    if ($tech['role'] !== 'admin') {
+        return fail('Hanya admin yang dapat mengambil tiket.');
     }
     if ($priority !== null && !isset(PRIORITY_LABELS[$priority])) {
         return fail('Prioritas tidak valid.');
@@ -297,8 +309,8 @@ function add_inspection_note(PDO $pdo, int $ticketId, array $tech, string $note)
         if (!$t) {
             return fail('Tiket tidak ditemukan.');
         }
-        if ($t['status'] !== 'in_progress' || (int) $t['technician_id'] !== (int) $tech['id']) {
-            return fail('Catatan hanya dapat ditambahkan oleh teknisi yang menangani tiket berstatus Diproses.');
+        if ($tech['role'] !== 'admin' || $t['status'] !== 'in_progress' || (int) $t['technician_id'] !== (int) $tech['id']) {
+            return fail('Catatan hanya dapat ditambahkan oleh admin yang menangani tiket berstatus Diproses.');
         }
         add_history($pdo, $ticketId, (int) $tech['id'], 'in_progress', 'in_progress', $note, true);
         return ['ok' => true];
@@ -311,7 +323,7 @@ function set_priority(PDO $pdo, int $ticketId, array $actor, string $priority): 
     if (!isset(PRIORITY_LABELS[$priority])) {
         return fail('Prioritas tidak valid.');
     }
-    if (!in_array($actor['role'], ['technician', 'admin'], true)) {
+    if ($actor['role'] !== 'admin') {
         return fail('Anda tidak berwenang mengubah prioritas.');
     }
     return in_transaction($pdo, function () use ($pdo, $ticketId, $actor, $priority) {
@@ -347,8 +359,8 @@ function complete_ticket(PDO $pdo, int $ticketId, array $tech, string $result): 
         if (!$t) {
             return fail('Tiket tidak ditemukan.');
         }
-        if ($t['status'] !== 'in_progress' || (int) $t['technician_id'] !== (int) $tech['id']) {
-            return fail('Hanya teknisi yang menangani tiket berstatus Diproses yang dapat menyelesaikannya.');
+        if ($tech['role'] !== 'admin' || $t['status'] !== 'in_progress' || (int) $t['technician_id'] !== (int) $tech['id']) {
+            return fail('Hanya admin yang menangani tiket berstatus Diproses yang dapat menyelesaikannya.');
         }
         $pdo->prepare("UPDATE tickets SET status = 'completed', resolution_notes = ?, completed_at = NOW() WHERE id = ?")
             ->execute([$result, $ticketId]);
@@ -364,7 +376,7 @@ function reject_ticket(PDO $pdo, int $ticketId, array $actor, string $reason): a
     if (mb_strlen($reason) < 5 || mb_strlen($reason) > 1000) {
         return fail('Alasan penolakan wajib diisi (5 sampai 1000 karakter).');
     }
-    if (!in_array($actor['role'], ['technician', 'admin'], true)) {
+    if ($actor['role'] !== 'admin') {
         return fail('Anda tidak berwenang menolak tiket.');
     }
     return in_transaction($pdo, function () use ($pdo, $ticketId, $actor, $reason) {

@@ -1,5 +1,4 @@
 <?php
-/** Laporan dan statistik tiket berdasarkan periode (bisa dicetak atau diunduh CSV). */
 require_once __DIR__ . '/../../includes/bootstrap.php';
 $user = require_login();
 require_role('admin');

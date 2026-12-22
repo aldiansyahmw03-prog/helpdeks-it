@@ -98,6 +98,7 @@ $sideExtra = $sideExtra ?? '';
                 <div class="info-row"><span>Dibuat</span><span><?= e(format_datetime($ticket['created_at'])) ?></span></div>
                 <?php if ($ticket['status'] === 'completed'): ?>
                     <div class="info-row"><span>Selesai</span><span><?= e(format_datetime($ticket['completed_at'])) ?></span></div>
+                    <div class="info-row"><span>Jam selesai</span><span><?= e(date('H:i', strtotime($ticket['completed_at']))) ?> WIB</span></div>
                     <div class="info-row"><span>Lama penanganan</span><span><?= e(format_duration((strtotime($ticket['completed_at']) - strtotime($ticket['created_at'])) / 60)) ?></span></div>
                 <?php endif; ?>
             </div>

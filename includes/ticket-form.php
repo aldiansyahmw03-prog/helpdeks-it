@@ -6,6 +6,7 @@
 $errors          = $errors ?? [];
 $extraFields     = $extraFields ?? '';
 $defaultLocation = $defaultLocation ?? '';
+$showDateTime    = $showDateTime ?? false;
 
 $invalid = function (string $field) use ($errors) {
     return isset($errors[$field]) ? ' is-invalid' : '';
@@ -24,6 +25,21 @@ $feedback = function (string $field) use ($errors) {
 <form method="post" enctype="multipart/form-data" novalidate data-once>
     <?= csrf_field() ?>
     <?= $extraFields ?>
+
+    <?php if ($showDateTime): ?>
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <label class="form-label" for="report_date">Tanggal laporan <span class="text-danger">*</span></label>
+            <input type="date" class="form-control<?= $invalid('report_date') ?>" id="report_date" name="report_date" required value="<?= e(old('report_date', date('Y-m-d'))) ?>">
+            <?= $feedback('report_date') ?>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="report_time">Jam laporan <span class="text-danger">*</span></label>
+            <input type="time" class="form-control<?= $invalid('report_time') ?>" id="report_time" name="report_time" required value="<?= e(old('report_time', date('H:i'))) ?>">
+            <?= $feedback('report_time') ?>
+        </div>
+    </div>
+    <?php endif; ?>
 
     <div class="mb-3">
         <label class="form-label" for="category_id">Kategori kendala <span class="text-danger">*</span></label>

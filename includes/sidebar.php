@@ -8,7 +8,7 @@ if ($user['role'] === 'admin') {
             ['tickets',    'Tiket',         'admin/tickets/index.php',      'ticket-detailed'],
         ]],
         ['Pengelolaan', [
-            ['users',      'Pengguna',      'admin/users/index.php',        'people'],
+            ['users',      'Admin',         'admin/users/index.php',        'people'],
             ['categories', 'Kategori',      'admin/categories/index.php',   'tags'],
         ]],
         ['Pemantauan', [

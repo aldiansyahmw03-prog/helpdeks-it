@@ -22,6 +22,7 @@ if (is_post()) {
 
 $pageTitle   = 'Buat Tiket';
 $activeMenu  = 'tickets';
+$showDateTime = true;
 $breadcrumbs = [['Tiket', 'admin/tickets/index.php'], ['Buat Tiket', null]];
 require ROOT_PATH . '/includes/header.php';
 

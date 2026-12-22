@@ -30,9 +30,7 @@ $activeMenu   = 'dashboard';
 require ROOT_PATH . '/includes/header.php';
 
 $userStats = [
-    ['Total pengguna aktif', $totalUsers,                       'people',       '', 'admin/users/index.php'],
-    ['Karyawan',             (int) ($users['employee'] ?? 0),   'person',       '', 'admin/users/index.php?role=employee'],
-    ['Teknisi',              (int) ($users['technician'] ?? 0), 'person-badge', '', 'admin/users/index.php?role=technician'],
+    ['Total admin aktif', $totalUsers, 'people', '', 'admin/users/index.php'],
 ];
 $ticketStats = [
     ['Total tiket', $counts['total'],       'ticket-detailed', '',             'admin/tickets/index.php'],

@@ -7,7 +7,7 @@ $pdo = db();
 
 $id      = get_int('id');
 $editing = $id > 0;
-$target  = ['employee_id' => '', 'name' => '', 'username' => '', 'role' => 'employee', 'department' => '', 'phone' => '', 'is_active' => 1];
+$target  = ['employee_id' => '', 'name' => '', 'username' => '', 'role' => 'admin', 'department' => '', 'phone' => '', 'is_active' => 1];
 
 if ($editing) {
     $stmt = $pdo->prepare('SELECT id, employee_id, name, username, role, department, phone, is_active FROM users WHERE id = ?');

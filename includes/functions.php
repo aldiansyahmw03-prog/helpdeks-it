@@ -18,9 +18,7 @@ const PRIORITY_LABELS = [
     'urgent' => 'Mendesak',
 ];
 const ROLE_LABELS = [
-    'admin'      => 'Admin',
-    'technician' => 'Teknisi IT',
-    'employee'   => 'Karyawan',
+    'admin' => 'Admin',
 ];
 
 if (!function_exists('mb_strlen')) {
